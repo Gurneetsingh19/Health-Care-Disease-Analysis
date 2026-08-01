@@ -6,6 +6,9 @@ import seaborn as sns
 import plotly.express as px
 import pydeck as pdk
 # import Chat_bot as cb
+import sys
+import os
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'login_register')))
 import register_login_page
 from streamlit_option_menu import option_menu
 # from streamlit_lottie import st_lottie
@@ -18,7 +21,7 @@ if 'logged_in' not in st.session_state:
     st.session_state['user_email'] = None
 
     
-df = pd.read_csv("Health/Health_Care_dataset_f.csv")  # data set access 
+df = pd.read_csv("Health_Care_dataset_f.csv")  # data set access 
 
 st.set_page_config(layout="centered", page_title="Global Health Care Analysis", page_icon="🌐")
 
@@ -95,7 +98,7 @@ def img_to_base64(img):
     with open(img,"rb") as f:
         return pybase64.b64encode(f.read()).decode("utf-8")
     
-imgg=img_to_base64("Health/image_back.png")
+imgg=img_to_base64("image_back.png")
 
 bg_img=f'''
     <style>
@@ -140,7 +143,7 @@ with st.sidebar:
     # st.title("Global Health Care Analysis 🌍")
     
     #Regester Login
-    st.sidebar.image("Health/logo.png", width=200)
+    st.sidebar.image("logo.png", width=200)
     opt_men = option_menu("Account", ["Login", "Register"], icons=["box-arrow-in-right", "person-add"])
     bt_over=st.button("Overview")
 

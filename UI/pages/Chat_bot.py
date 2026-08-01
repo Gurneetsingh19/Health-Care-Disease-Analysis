@@ -25,7 +25,7 @@ except Exception as e:
 
 # --- 3. Apna Health Data Load Karna ---
 
-DATA_FILE = "Health/Health_Care_dataset_f.csv"  
+DATA_FILE = "Health_Care_dataset_f.csv"  
 
 try:
     df = pd.read_csv(DATA_FILE)

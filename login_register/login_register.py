@@ -1,30 +1,53 @@
-import sqlite3 as sql
-import os
-script_dir = os.path.dirname(os.path.abspath(__file__))
+import streamlit as st
+from pymongo import MongoClient
+import hashlib
 
-db_name = "registration_health_project.db"
-db_path = os.path.join(script_dir, db_name)
+# 1. Streamlit Secrets se MongoDB URI connection
+MONGO_URI = st.secrets["MONGO_URI"]
+client = MongoClient(MONGO_URI)
 
-conn = sql.connect(db_path,check_same_thread=False)
-cur = conn.cursor()
+# Healthcare ke liye dedicated Database aur Collection
+db = client['healthcare_db']
+users_col = db['users']
 
+# Password ko secure rakhne ke liye Hashing Function
+def make_hashes(password):
+    return hashlib.sha256(str.encode(password)).hexdigest()
+
+# 2. Register Function (MongoDB Logic)
 def reg(data):
+    # data format: (user_name, email, password)
+    user_name, email, password = data
     try:
-        cur.execute("INSERT INTO user (name,email,pass) VALUES(?,?,?)",data)
-        conn.commit()
+        # Check karein ki email pehle se exist toh nahi karta
+        if users_col.find_one({"email": email}):
+            return False  # Email already registered
+        
+        # New User Insert karein
+        users_col.insert_one({
+            "name": user_name,
+            "email": email,
+            "password": make_hashes(password)  # Hashed password save hoga
+        })
         return True
     except Exception as e:
-        print(e)
+        print("Registration Error:", e)
         return False
 
+# 3. Login Function (MongoDB Logic)
 def log(data):
+    # data format: (email, password)
+    email, password = data
     try:
-        cur.execute("SELECT * FROM user WHERE email=? AND pass=?",data)
-        if cur.fetchone():
+        hashed_pass = make_hashes(password)
+        # Email aur Hashed Password dono match hone chahiye
+        user = users_col.find_one({"email": email, "password": hashed_pass})
+        
+        if user:
             return True
         else:
             return False
     except Exception as e:
-        print(e)
+        print("Login Error:", e)
         return False
 
